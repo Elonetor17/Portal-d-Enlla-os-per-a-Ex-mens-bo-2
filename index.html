@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enllaços Clau per a Exàmens</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 4rem;
+        }
+        .link-container {
+            max-width: 600px;
+            width: 90%;
+            margin: 0 auto;
+        }
+        .link-wrapper {
+            position: relative;
+            margin-bottom: 1.25rem;
+        }
+        .link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            font-size: 1.125rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: transform 0.2s, box-shadow 0.2s, background-color 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            border: 2px solid;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .link-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* --- NOVES CLASSES PER ASSIGNATURA --- */
+        
+        /* Català: Groc */
+        .link-btn.catalan {
+            background-color: #fef3c7; /* Groc molt clar (Yellow 100) */
+            color: #b45309; /* Text (Amber 800) */
+            border-color: #fde68a; /* Groc mig (Yellow 300) */
+        }
+        .link-btn.catalan:hover {
+            background-color: #fce7a7; 
+        }
+
+        /* Castellà: Taronja */
+        .link-btn.castellano {
+            background-color: #ffedd5; /* Taronja molt clar (Orange 100) */
+            color: #c2410c; /* Text (Orange 800) */
+            border-color: #fdba74; /* Taronja mig (Orange 300) */
+        }
+        .link-btn.castellano:hover {
+            background-color: #fdd5ad;
+        }
+
+        /* Mates: Blau cel */
+        .link-btn.matematicas {
+            background-color: #e0f2fe; /* Blau molt clar (Sky 100) */
+            color: #0c4a6e; /* Text (Sky 800) */
+            border-color: #7dd3fc; /* Blau mig (Sky 300) */
+        }
+        .link-btn.matematicas:hover {
+            background-color: #bae6fd;
+        }
+
+        /* Anglès: Rosa (NOVA) */
+        .link-btn.angles {
+            background-color: #fce7f3; /* Rosa molt clar (Pink 100) */
+            color: #9d174d; /* Text (Pink 800) */
+            border-color: #f9a8d4; /* Rosa mig (Pink 300) */
+        }
+        .link-btn.angles:hover {
+            background-color: #fbcfe8;
+        }
+
+        /* Ciències socials: Verd clar (NOVA) */
+        .link-btn.socials {
+            background-color: #f7fee7; /* Verd molt clar (Lime 100) */
+            color: #4c6a0c; /* Text (Lime 800) */
+            border-color: #a3e635; /* Verd mig (Lime 300) */
+        }
+        .link-btn.socials:hover {
+            background-color: #e9f7cc;
+        }
+
+        /* Biologia i Geologia: Verd normal (NOVA) */
+        .link-btn.biologia {
+            background-color: #e0f7e9; /* Verd clar (Emerald 100) */
+            color: #065f46; /* Text (Emerald 800) */
+            border-color: #34d399; /* Verd mig (Emerald 400) */
+        }
+        .link-btn.biologia:hover {
+            background-color: #c6f1d7;
+        }
+
+        /* Física i química: Vermell (NOVA) */
+        .link-btn.fisica {
+            background-color: #fee2e2; /* Vermell clar (Red 100) */
+            color: #991b1b; /* Text (Red 800) */
+            border-color: #f87171; /* Vermell mig (Red 400) */
+        }
+        .link-btn.fisica:hover {
+            background-color: #fecaca;
+        }
+        
+        /* --- FI NOVES CLASSES --- */
+
+        /* Botó d'eliminar */
+        .delete-btn {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            line-height: 1;
+            z-index: 10;
+            width: 2rem; 
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        /* Estils per a la transició del formulari */
+        .slide-up-down {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+            padding: 0 1.5rem; 
+        }
+        .slide-up-down.open {
+            max-height: 1000px; 
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        /* Estils per als punts de la llegenda */
+        .legend-dot {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            border: 1px solid #d1d5db; 
+        }
+    </style>
+    <!-- Incloure les icones de Lucide (paperera) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // Importem deleteDoc i doc per eliminar documents
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Variables globals proporcionades per l'entorn
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // NOU: Flag per saber si la configuració de Firebase ha fallat
+        window.isConfigMissing = false; 
+
+        // NOU: Promesa per saber quan Firebase i Auth estan llestos
+        let resolveFirebaseReady;
+        window.firebaseReadyPromise = new Promise(resolve => {
+            resolveFirebaseReady = resolve;
+        });
+
+        if (firebaseConfig && firebaseConfig.apiKey) { // Comprovem que hi hagi clau
+            try {
+                setLogLevel('Debug');
+                window.app = initializeApp(firebaseConfig);
+                window.db = getFirestore(window.app);
+                window.auth = getAuth(window.app);
+                
+                // Autenticació
+                const authPromise = initialAuthToken 
+                    ? signInWithCustomToken(window.auth, initialAuthToken)
+                    : signInAnonymously(window.auth);
+
+                authPromise.then(() => {
+                    console.log("Autenticació inicialitzada amb èxit.");
+                }).catch(error => {
+                    console.error("Error en l'autenticació inicial:", error);
+                    resolveFirebaseReady(false); // Resoldre amb false si l'autenticació falla
+                });
+
+                // Un cop l'autenticació estigui llesta, activem l'escoltador de dades
+                onAuthStateChanged(window.auth, (user) => {
+                    if (user) {
+                        window.userId = user.uid;
+                        startFirestoreListener(window.db, window.userId, appId);
+                        resolveFirebaseReady(true); // Resolem la promesa un cop l'usuari estigui autenticat i el DB llest per escoltar
+                    } else {
+                        console.log("Cap usuari autenticat. Esperant...");
+                    }
+                });
+            } catch (e) {
+                console.error("Error FATAL: No s'ha pogut inicialitzar Firebase malgrat la configuració.", e);
+                window.isConfigMissing = true;
+                resolveFirebaseReady(false);
+            }
+        } else {
+             // Si no hi ha configuració (el teu cas actual)
+             window.isConfigMissing = true; // Activa el flag
+             resolveFirebaseReady(false); // Resolem la promesa immediatament amb fals per evitar bloqueig
+        }
+
+        // Funció que s'exporta al window perquè pugui ser utilitzada pel JS normal
+        window.startFirestoreListener = (db, userId, appId) => {
+            const path = `/artifacts/${appId}/public/data/exam_links`;
+            const linksColRef = collection(db, path);
+            
+            // Escolta en temps real de la col·lecció de tots els enllaços (públics per a aquesta app)
+            onSnapshot(linksColRef, (snapshot) => {
+                const links = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+                
+                // Guardem els enllaços a window.links i cridem la funció de renderització
+                window.links = links;
+                window.renderLinks(links); 
+            }, (error) => {
+                console.error("Error escoltant els canvis de Firestore:", error);
+                window.showMessage('Error de connexió a la base de dades. (Veure consola)', 'bg-red-100 text-red-700');
+            });
+        };
+
+        // Exportem la funció d'afegir a Firestore
+        window.addLinkToFirestore = async (title, url, className) => {
+            // NOU: Esperem que la base de dades estigui llesta
+            await window.firebaseReadyPromise; 
+
+            if (window.isConfigMissing) { // Nova comprovació ràpida
+                window.showMessage('Error de configuració: Base de dades no disponible. No es pot guardar.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            if (!window.db || !window.userId || !appId) {
+                // Mantenim el registre de depuració per a altres errors
+                console.error("DEBUG DB FAILED. State:", {
+                    dbInitialized: !!window.db,
+                    userIdSet: !!window.userId,
+                    appId: appId,
+                    isReadyPromiseResolved: true 
+                });
+                
+                window.showMessage('Error: La base de dades no està inicialitzada o l\'usuari no està autenticat.', 'bg-red-100 text-red-700');
+                return;
+            }
+            
+            try {
+                const path = `/artifacts/${appId}/public/data/exam_links`;
+                await addDoc(collection(window.db, path), {
+                    title: title,
+                    url: url,
+                    className: className,
+                    icon: "🔗", 
+                    createdAt: new Date()
+                });
+                window.showMessage('Enllaç afegit amb èxit i guardat permanentment!', 'bg-blue-100 text-blue-700');
+            } catch (e) {
+                console.error("Error afegint document: ", e);
+                window.showMessage('Error guardant enllaç a Firestore. (Veure consola)', 'bg-red-100 text-red-700');
+            }
+        };
+
+        // Exportem la funció d'eliminar de Firestore
+        window.deleteLinkFromFirestore = async (docId) => {
+            // NOU: Esperem que la base de dades estigui llesta
+            await window.firebaseReadyPromise; 
+            
+            if (window.isConfigMissing) { // Nova comprovació ràpida
+                window.showMessage('Error de configuració: Base de dades no disponible. No es pot eliminar.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            if (!window.db || !window.userId || !appId) {
+                 // Mantenim el registre de depuració per a altres errors
+                console.error("DEBUG DB FAILED. State:", {
+                    dbInitialized: !!window.db,
+                    userIdSet: !!window.userId,
+                    appId: appId,
+                    isReadyPromiseResolved: true 
+                });
+                window.showMessage('Error: La base de dades no està inicialitzada o l\'usuari no està autenticat.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            try {
+                const path = `/artifacts/${appId}/public/data/exam_links`;
+                const docRef = doc(window.db, path, docId);
+                await deleteDoc(docRef);
+                window.showMessage('Enllaç eliminat amb èxit!', 'bg-green-100 text-green-700');
+            } catch (e) {
+                console.error("Error eliminant document: ", e);
+                window.showMessage('Error eliminant enllaç a Firestore. (Veure consola)', 'bg-red-100 text-red-700');
+            }
+        };
+
+        // Funció per mostrar un missatge de confirmació amb un modal senzill
+        window.showConfirmModal = function(message) {
+            return new Promise(resolve => {
+                // Creem el modal
+                const modalId = 'confirmModal';
+                let modal = document.getElementById(modalId);
+                if (modal) modal.remove();
+                
+                modal = document.createElement('div');
+                modal.id = modalId;
+                modal.className = 'fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 transition-opacity duration-300';
+                modal.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-100">
+                        <p class="text-lg font-semibold mb-4 text-gray-800">${message}</p>
+                        <div class="flex justify-end space-x-3">
+                            <button id="cancelBtn" class="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition">
+                                Cancel·lar
+                            </button>
+                            <button id="confirmBtn" class="px-4 py-2 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+
+                const removeModal = () => modal.remove();
+
+                document.getElementById('confirmBtn').addEventListener('click', () => {
+                    removeModal();
+                    resolve(true);
+                });
+
+                document.getElementById('cancelBtn').addEventListener('click', () => {
+                    removeModal();
+                    resolve(false);
+                });
+            });
+        }
+
+    </script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="link-container">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-6 p-4 relative">
+            <div class="mb-4 text-6xl">
+                📚
+            </div>
+            <h1 class="text-3xl font-bold text-indigo-700 mb-2">Portal d'Enllaços per a Exàmens</h1>
+            <p class="text-gray-600">Recursos clau, temaris oficials i simuladors per preparar les vostres proves amb èxit.</p>
+            
+            <!-- Botons del Menú -->
+            <div class="absolute top-2 right-2 flex space-x-2">
+                <!-- Botó d'Eliminar (Nova ubicació) -->
+                <button id="toggleDeleteMode" class="p-2 rounded-full text-gray-500 hover:bg-gray-200 transition duration-150" title="Habilitar Mode Eliminació (Requereix Contrasenya)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                </button>
+                <!-- Botó de l'Editor (Kebab Menu) -->
+                <button id="toggleAddLink" class="p-2 rounded-full text-indigo-700 hover:bg-gray-200 transition duration-150" title="Obrir Editor d'Enllaços (Afegir)">
+                    <span class="text-3xl font-extrabold leading-none">...</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- NOVA SECCIÓ DE LLEGENDA -->
+        <section id="colorLegend" class="bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-gray-200 mb-6">
+            <h2 class="text-xl font-bold text-gray-800 mb-3 border-b pb-2">Llegenda de Colors (Assignatures)</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm">
+                <!-- Fila 1 -->
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-yellow-100 border-yellow-300"></span><span>Català (Groc)</span></div>
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-red-100 border-red-400"></span><span>Física i Química (Vermell)</span></div>
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-emerald-100 border-emerald-400"></span><span>Biologia/Geologia (Verd)</span></div>
+                <!-- Fila 2 -->
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-orange-100 border-orange-300"></span><span>Castellà (Taronja)</span></div>
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-pink-100 border-pink-300"></span><span>Anglès (Rosa)</span></div>
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-lime-100 border-lime-300"></span><span>Ciències Socials (V. Clar)</span></div>
+                 <!-- Fila 3 -->
+                <div class="flex items-center space-x-2"><span class="legend-dot bg-sky-100 border-sky-300"></span><span>Matemàtiques (Blau cel)</span></div>
+            </div>
+        </section>
+        
+        <!-- Form Section: Add New Link (Hidden by default, controlled by JS) -->
+        <section id="addLinkSection" class="slide-up-down bg-white rounded-xl shadow-lg border border-gray-200">
+            <!-- El padding i el margin es controlen per JS mitjançant la classe 'open' -->
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Editor d'Enllaços (Només per a Desenvolupadors)</h2>
+            <form id="addLinkForm" class="space-y-4">
+                <input type="text" id="linkTitle" placeholder="Títol de l'Enllaç (ex: Models PAU 2024)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                <input type="url" id="linkUrl" placeholder="URL completa (ex: https://dominiexemple.cat/pau)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+                
+                <!-- SELECTOR ACTUALITZAT AMB NOVES CATEGORIES -->
+                <select id="linkClass" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="catalan">Català (Groc)</option>
+                    <option value="castellano">Castellà (Taronja)</option>
+                    <option value="matematicas">Matemàtiques (Blau cel)</option>
+                    <option value="angles">Anglès (Rosa)</option>
+                    <option value="socials">Ciències Socials (Verd clar)</option>
+                    <option value="biologia">Biologia i Geologia (Verd)</option>
+                    <option value="fisica">Física i Química (Vermell)</option>
+                </select>
+
+                <!-- Camp de contrasenya afegit -->
+                <input type="password" id="linkPassword" placeholder="Contrasenya Secreta (Per Afegir i Activar Eliminació)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500" required>
+
+                <button type="submit" class="w-full py-3 bg-green-500 text-white font-bold rounded-lg hover:bg-green-600 transition duration-150">
+                    Guardar Nou Enllaç
+                </button>
+            </form>
+            <div id="messageBox" class="mt-4 p-3 hidden rounded-lg text-center" role="alert"></div>
+        </section>
+
+        <!-- Dynamic Links Section -->
+        <nav id="linksContainer">
+            <!-- Missatge de càrrega o sense enllaços -->
+            <p id="loadingMessage" class="text-center text-gray-500">Carregant enllaços des de Firestore...</p>
+        </nav>
+
+        <!-- Footer / Contact -->
+        <footer class="text-center mt-10 text-sm text-gray-500 p-4">
+            <!-- Footer net -->
+        </footer>
+    </div>
+
+    <script>
+        // Contrasenya Secreta per afegir enllaços
+        const SECRET_PASSWORD = "IKER OREJON";
+        
+        // NOU: Estat per al mode d'eliminació
+        window.deleteModeEnabled = false; 
+
+        // Llista local de mostra (per si la connexió a DB falla)
+        let linksFallback = [
+            // Hem d'actualitzar el className de l'enllaç de mostra al nou format
+            { id: 1, title: "1a Revolució Industrial - Inicis (Mostra Sense DB)", url: "https://elonetor17.github.io/1-Revoloucio-industrial/#inicis", icon: "⚠️", className: "socials" }, 
+        ];
+        
+        // Funció global de renderització (crida per onSnapshot)
+        window.renderLinks = function(firestoreLinks) {
+            const container = document.getElementById('linksContainer');
+            const loadingMessage = document.getElementById('loadingMessage');
+            container.innerHTML = ''; 
+            
+            // Corregim l'error: comprovem si l'element existeix abans d'accedir a les seves propietats
+            if (loadingMessage) {
+                loadingMessage.classList.add('hidden'); // Amaga per defecte
+            }
+            
+            // Guardem l'última llista per si la necessita el toggleDeleteMode
+            window.links = firestoreLinks;
+            
+            // NOU: Si la configuració ha fallat (el teu cas), mostrem els enllaços de mostra
+            if (window.isConfigMissing) {
+                if (loadingMessage) {
+                    loadingMessage.textContent = 'Base de dades no disponible. Es mostren els enllaços de mostra local.';
+                    loadingMessage.classList.remove('hidden');
+                    loadingMessage.classList.add('text-red-600');
+                }
+                linksFallback.forEach(link => {
+                    const linkElement = document.createElement('a');
+                    linkElement.href = link.url;
+                    linkElement.target = "_blank";
+                    linkElement.className = `link-btn ${link.className}`;
+                    linkElement.innerHTML = `<span class="mr-2">${link.icon}</span> ${link.title}`;
+                    container.appendChild(linkElement);
+                });
+                return; // Acabem la funció aquí si la configuració és nul·la
+            }
+
+            // Lògica normal de renderització de Firestore
+            if (firestoreLinks && firestoreLinks.length > 0) {
+                // Ordenació per la data de creació (o títol si la data no existeix)
+                const sortedLinks = firestoreLinks.sort((a, b) => {
+                    const dateA = a.createdAt?.seconds || 0;
+                    const dateB = b.createdAt?.seconds || 0;
+                    if (dateA === 0 && dateB === 0) return a.title.localeCompare(b.title);
+                    return dateB - dateA; // Més nou primer
+                });
+
+                sortedLinks.forEach(link => {
+                    // Wrapper per contenir el botó i l'eliminar
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'link-wrapper';
+
+                    // Botó d'enllaç
+                    const linkElement = document.createElement('a');
+                    linkElement.href = link.url;
+                    linkElement.target = "_blank";
+                    // Utilitzem el className proporcionat per Firestore
+                    linkElement.className = `link-btn ${link.className}`; 
+                    linkElement.innerHTML = `<span class="mr-2">${link.icon || '🔗'}</span> ${link.title}`;
+                    
+                    // NOU: Només mostrem el botó d'eliminar si el mode està activat
+                    if (window.deleteModeEnabled) {
+                        const deleteButton = document.createElement('button');
+                        deleteButton.type = 'button';
+                        deleteButton.setAttribute('data-doc-id', link.id); 
+                        deleteButton.className = 'delete-btn text-white bg-red-500 hover:bg-red-600 rounded-full transition duration-150';
+                        deleteButton.innerHTML = '&times;'; // Icona X
+                        
+                        wrapper.appendChild(deleteButton);
+                        // Ajustem la posició de l'enllaç per deixar espai a la 'X'
+                        linkElement.classList.add('pr-10'); 
+                    }
+
+                    wrapper.appendChild(linkElement);
+                    container.appendChild(wrapper);
+                });
+                
+            } else if (firestoreLinks && firestoreLinks.length === 0) {
+                 if (loadingMessage) {
+                     loadingMessage.textContent = 'Encara no hi ha enllaços. Utilitza l\'Editor per afegir-ne un!';
+                     loadingMessage.classList.remove('hidden');
+                 }
+            }
+        };
+
+        window.showMessage = function(message, className) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden'); 
+            messageBox.className = `mt-4 p-3 rounded-lg text-center ${className}`;
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        };
+
+        // Funció per alternar la visibilitat del formulari
+        document.getElementById('toggleAddLink').addEventListener('click', function() {
+            const section = document.getElementById('addLinkSection');
+            section.classList.toggle('open');
+        });
+
+        // Event Listener per AFEGIR nous enllaços
+        document.getElementById('addLinkForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('linkTitle').value;
+            const url = document.getElementById('linkUrl').value;
+            const className = document.getElementById('linkClass').value;
+            const password = document.getElementById('linkPassword').value;
+            
+            // Si la configuració ha fallat, no continuem
+            if (window.isConfigMissing) {
+                window.showMessage('Error de configuració: Base de dades no disponible. No es pot guardar.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            if (password !== SECRET_PASSWORD) {
+                window.showMessage('Contrasenya incorrecta. No es pot afegir l\'enllaç.', 'bg-red-100 text-red-700');
+                return; 
+            }
+            
+            if (title && url) {
+                await window.addLinkToFirestore(title, url, className); 
+                this.reset();
+            } else {
+                window.showMessage('Si us plau, ompliu tots els camps.', 'bg-red-100 text-red-700');
+            }
+        });
+
+        // NOU: Event Listener per HABILITAR/DESHABILITAR el mode d'eliminació
+        document.getElementById('toggleDeleteMode').addEventListener('click', function() {
+            const password = document.getElementById('linkPassword').value;
+            const deleteButton = this;
+            
+             // Si la configuració ha fallat, no continuem
+            if (window.isConfigMissing) {
+                window.showMessage('Error: Base de dades no disponible. El mode eliminació no es pot activar.', 'bg-red-100 text-red-700');
+                return;
+            }
+
+            // Si el mode ja està actiu, el desactivem sense contrasenya
+            if (window.deleteModeEnabled) {
+                window.deleteModeEnabled = false;
+                deleteButton.classList.remove('bg-red-500', 'text-white');
+                deleteButton.classList.add('text-gray-500');
+                deleteButton.title = "Habilitar Mode Eliminació (Requereix Contrasenya)";
+                window.showMessage('Mode Eliminació Desactivat.', 'bg-gray-200 text-gray-700');
+                window.renderLinks(window.links || []); // Forcem el re-render amb la llista actual.
+                return;
+            }
+
+            // Si el mode està inactiu, comprovem la contrasenya
+            if (password !== SECRET_PASSWORD) {
+                window.showMessage('Contrasenya secreta requerida per activar el Mode Eliminació. Introdueix-la a l\'Editor.', 'bg-red-100 text-red-700');
+                // Assegurem que l'editor estigui obert perquè pugui introduir la contrasenya
+                document.getElementById('addLinkSection').classList.add('open');
+                return;
+            }
+
+            // Contrasenya correcta: Activem el mode
+            window.deleteModeEnabled = true;
+            deleteButton.classList.remove('text-gray-500');
+            deleteButton.classList.add('bg-red-500', 'text-white');
+            deleteButton.title = "Mode Eliminació Actiu (Clica per Desactivar)";
+            window.showMessage('Mode Eliminació Activat! Clica la "X" al costat d\'un enllaç per esborrar-lo.', 'bg-yellow-100 text-yellow-700');
+            window.renderLinks(window.links || []); // Forcem el re-render amb la llista actualitzada
+        });
+
+
+        // Event Listener per ELIMINAR enllaços (Delegació d'esdeveniments)
+        document.getElementById('linksContainer').addEventListener('click', async function(e) {
+            const deleteButton = e.target.closest('.delete-btn');
+            
+            if (deleteButton) {
+                // El botó només és visible si el mode està activat
+                if (!window.deleteModeEnabled) {
+                    window.showMessage('Error de seguretat: Mode Eliminació no actiu. Clica el botó de paperera.', 'bg-red-100 text-red-700');
+                    return;
+                }
+
+                const docId = deleteButton.getAttribute('data-doc-id');
+                
+                // Mostrem el modal de confirmació
+                const confirmed = await window.showConfirmModal('Estàs segur que vols eliminar aquest enllaç permanentment?');
+
+                if (confirmed) {
+                    await window.deleteLinkFromFirestore(docId);
+                    // No cal desactivar el mode, ja que l'usuari podria voler eliminar més enllaços
+                }
+            }
+        });
+
+        // NOU: Comprovació d'estat d'inicialització en carregar la pàgina
+        document.addEventListener('DOMContentLoaded', async () => {
+             const loadingMessage = document.getElementById('loadingMessage');
+             if (loadingMessage) {
+                 loadingMessage.classList.remove('hidden');
+             }
+             
+             // Espera que la promesa es resolgui (true si s'ha inicialitzat, false si no)
+             const isReady = await window.firebaseReadyPromise; 
+
+             if (!isReady && window.isConfigMissing) {
+                 // Si la configuració ha fallat i la base de dades no està inicialitzada, mostra error i fallback
+                 console.error("Firebase Configuration Missing. Falling back to local demo links.");
+                 window.showMessage('ERROR DE CONFIGURACIÓ: La base de dades no està connectada. Només es poden veure els enllaços de mostra locals.', 'bg-red-100 text-red-700');
+                 window.renderLinks([]); // Crida a renderLinks que ara té la lògica de fallback si isConfigMissing és true
+             }
+        });
+    </script>
+</body>
+</html>
